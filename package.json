@@ -12,6 +12,8 @@
     "dev:shared": "npm run dev -w @gochess/shared",
     "dev:server": "npm run dev -w @gochess/server",
     "dev:web": "npm run dev -w web",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "build": "npm run build:shared && npm run build -w @gochess/server && npm run build -w web",
     "typecheck": "npm run typecheck -w @gochess/server",
     "lint": "eslint .",
@@ -26,6 +28,7 @@
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   }
 }
