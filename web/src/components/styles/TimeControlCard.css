@@ -1,0 +1,116 @@
+.tc-card {
+  display: block;
+  position: relative;
+  cursor: pointer;
+}
+
+/* O radio fica escondido, mas continua focável e acessível */
+.tc-card__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.tc-card__body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.tc-card:hover .tc-card__body {
+  border-color: var(--border-strong);
+}
+
+.tc-card__input:focus-visible + .tc-card__body {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.tc-card__input:checked + .tc-card__body {
+  border-color: var(--accent-light);
+  background: var(--surface-selected);
+}
+
+.tc-card__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.75rem;
+  background: var(--bg);
+  color: var(--icon-muted);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.tc-card__input:checked + .tc-card__body .tc-card__icon {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.tc-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.tc-card__title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tc-card__desc {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.tc-card__radio {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid var(--radio-ring);
+  border-radius: 50%;
+}
+
+.tc-card__radio::after {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.tc-card__input:checked + .tc-card__body .tc-card__radio {
+  border-color: var(--accent-light);
+}
+
+.tc-card__input:checked + .tc-card__body .tc-card__radio::after {
+  background: var(--accent-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-card__body,
+  .tc-card__icon {
+    transition: none;
+  }
+}
