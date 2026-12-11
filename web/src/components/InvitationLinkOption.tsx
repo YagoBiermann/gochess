@@ -8,7 +8,7 @@ export function InvitationLinkOption({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="option" data-tooltip="Gere um link para convidar alguém para esta partida.">
+    <label className="option" data-tooltip="Criar uma partida privada com um link compartilhável.">
       <input
         type="checkbox"
         checked={checked}
