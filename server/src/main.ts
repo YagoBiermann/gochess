@@ -1,18 +1,29 @@
-import { WebSocketServer } from "ws";
+import Fastify from "fastify";
+import cookie from "@fastify/cookie";
 
-const PORT = Number(process.env.PORT ?? 3001);
+import { sessionRoutes } from "./session/session.routes.js";
+import { SessionManager } from "./session/session.manager.js";
+import { InMemorySessionRepository } from "./session/session.repository.js";
 
-const wss = new WebSocketServer({ port: PORT, path: "/ws" });
-
-wss.on("connection", (socket) => {
-  console.log("cliente conectado");
-
-  socket.on("message", (data) => {
-    console.log("recebido:", data.toString());
-    socket.send(JSON.stringify({ type: "echo", payload: data.toString() }));
-  });
-
-  socket.on("close", () => console.log("cliente desconectado"));
+const app = Fastify({
+  logger: true,
 });
 
-console.log(`WebSocket ouvindo em ws://localhost:${PORT}/ws`);
+const sessionTtl = 1000 * 60 * 60 * 24; // 24 horas
+
+const sessionRepository = new InMemorySessionRepository();
+
+const sessionManager = new SessionManager(sessionRepository, { ttl: sessionTtl });
+
+await app.register(cookie);
+
+await app.register(sessionRoutes, {
+  sessionManager,
+  ttl: sessionTtl,
+  secure: process.env.NODE_ENV === "production",
+});
+
+await app.listen({
+  port: 3000,
+  host: "0.0.0.0",
+});
