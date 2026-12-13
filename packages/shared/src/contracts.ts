@@ -17,12 +17,12 @@ export const SESSION_CONTRACTS = {
     method: "POST",
     path: API_ROUTES.sessions,
     response: CreateSessionResponseSchema,
-    statuses: [200, 201],
+    statuses: [200, 201, 426],
   },
   delete: {
     method: "DELETE",
     path: API_ROUTES.sessions,
     response: RevokeSessionResponseSchema,
-    statuses: [204],
+    statuses: [204, 426],
   },
 } as const;
