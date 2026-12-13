@@ -48,6 +48,6 @@ await app.register(sessionRoutes, {
 });
 
 await app.listen({
-  port: 3000,
-  host: "0.0.0.0",
+  port: process.env.PORT ? parseInt(process.env.PORT, 10) : 3000,
+  host: process.env.HOST || "localhost",
 });
