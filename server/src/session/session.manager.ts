@@ -25,7 +25,7 @@ export class SessionManager implements SessionManagerInterface {
       lastActivityAt: now,
     };
 
-    this.sessions.create(session);
+    await this.sessions.create(session);
 
     return {
       sessionId,
@@ -43,7 +43,7 @@ export class SessionManager implements SessionManagerInterface {
     const now = Date.now();
 
     if (session.expiresAt <= now) {
-      this.sessions.delete(sessionId);
+      await this.sessions.delete(sessionId);
       return null;
     }
 
