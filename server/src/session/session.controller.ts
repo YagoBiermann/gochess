@@ -1,9 +1,10 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { CreateSessionResponse } from "@gochess/shared";
 
-import type { SessionManagerInterface } from "./session.types.js";
+import type { SessionManagerInterface } from "./session.manager.interface.js";
+import type { CookieSerializeOptions } from "@fastify/cookie";
 
-interface SessionControllerOptions {
+interface SessionCookieOptions {
   ttl: number;
   secure: boolean;
 }
@@ -11,7 +12,7 @@ interface SessionControllerOptions {
 export class SessionController {
   constructor(
     private readonly sessionManager: SessionManagerInterface,
-    private readonly options: SessionControllerOptions,
+    private readonly options: SessionCookieOptions,
   ) {}
 
   async create(request: FastifyRequest, reply: FastifyReply) {
@@ -32,13 +33,18 @@ export class SessionController {
 
     const result = await this.sessionManager.create();
 
-    const cookieOptions = {
+    const cookieOptions: CookieSerializeOptions = {
       httpOnly: true,
       secure: this.options.secure,
       sameSite: "lax" as const,
       path: "/",
+      expires: new Date(Date.now() + this.options.ttl),
       maxAge: Math.floor(this.options.ttl / 1000),
     };
+
+    if (process.env.COOKIE_DOMAIN) {
+      cookieOptions.domain = process.env.COOKIE_DOMAIN;
+    }
 
     reply.setCookie("gc_session_id", result.sessionId, cookieOptions);
 
@@ -54,8 +60,14 @@ export class SessionController {
       await this.sessionManager.revoke(sessionId);
     }
 
-    reply.clearCookie("gc_session_id", { path: "/" });
-    reply.clearCookie("gc_session_token", { path: "/" });
+    const cookieOptions: CookieSerializeOptions = { path: "/" };
+
+    if (process.env.COOKIE_DOMAIN) {
+      cookieOptions.domain = process.env.COOKIE_DOMAIN;
+    }
+
+    reply.clearCookie("gc_session_id", cookieOptions);
+    reply.clearCookie("gc_session_token", cookieOptions);
 
     return reply.code(204).send();
   }
