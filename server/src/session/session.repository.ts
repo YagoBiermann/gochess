@@ -1,7 +1,7 @@
-import type { SessionRepository } from "./session.types.js";
+import type { SessionRepositoryInterface } from "./session.repository.interface.js";
 import type { Session } from "./session.types.js";
 
-export class InMemorySessionRepository implements SessionRepository {
+export class InMemorySessionRepository implements SessionRepositoryInterface {
   private sessions = new Map<string, Session>();
 
   async create(session: Session): Promise<void> {

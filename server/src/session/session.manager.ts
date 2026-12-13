@@ -1,19 +1,13 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 
-import type {
-  Session,
-  CreateSessionResult,
-  SessionOptions,
-  SessionRepository,
-  SessionManagerInterface,
-} from "./session.types.ts";
+import type { Session, CreateSessionResult, SessionOptions } from "./session.types.ts";
+import type { SessionManagerInterface } from "./session.manager.interface.ts";
+import type { SessionRepositoryInterface } from "./session.repository.interface.ts";
 
 export class SessionManager implements SessionManagerInterface {
   constructor(
-    private readonly sessions: SessionRepository,
-    private readonly options: SessionOptions = {
-      ttl: 1000 * 60 * 60 * 24, // 24 hours
-    },
+    private readonly sessions: SessionRepositoryInterface,
+    private readonly options: SessionOptions,
   ) {}
 
   async create(): Promise<CreateSessionResult> {
