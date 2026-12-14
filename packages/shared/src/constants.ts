@@ -33,7 +33,7 @@ export type GameOverReason = (typeof GAME_OVER_REASONS)[number];
 export const SESSION_STATES = ["idle", "queued", "inGame", "postGame"] as const;
 export type SessionState = (typeof SESSION_STATES)[number];
 
-export const GAME_STATUSES = ["starting", "awaiting_first_move", "playing", "over"] as const;
+export const GAME_STATUSES = ["starting", "awaiting_first_move", "playing", "gameover"] as const;
 export type GameStatus = (typeof GAME_STATUSES)[number];
 
 export const ERROR_CODES = [
