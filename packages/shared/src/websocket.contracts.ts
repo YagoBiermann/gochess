@@ -13,7 +13,8 @@ export interface ClientEvents {
 //eventos enviados pelo servidor
 export interface ServerEvents {
   "queue:joined": {
-    position: number;
+    matchId: string | null;
+    playerFound: boolean;
   };
 
   "queue:left": undefined;
