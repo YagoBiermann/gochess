@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-export const API_ROUTES = {
+export const APP_ROUTES = {
   sessions: "/api/sessions",
+  WS: "/ws",
 } as const;
 
 export const CreateSessionResponseSchema = z.object({
@@ -13,15 +14,15 @@ export const RevokeSessionResponseSchema = z.void();
 export type RevokeSessionResponse = z.infer<typeof RevokeSessionResponseSchema>;
 
 export const SESSION_CONTRACTS = {
-  create: {
+  CREATE: {
     method: "POST",
-    path: API_ROUTES.sessions,
+    path: APP_ROUTES.sessions,
     response: CreateSessionResponseSchema,
     statuses: [200, 201, 426],
   },
-  delete: {
+  REVOKE: {
     method: "DELETE",
-    path: API_ROUTES.sessions,
+    path: APP_ROUTES.sessions,
     response: RevokeSessionResponseSchema,
     statuses: [204, 426],
   },
