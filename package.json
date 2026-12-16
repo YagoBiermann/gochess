@@ -15,6 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "npm run build:shared && npm run build -w @gochess/server && npm run build -w web",
+    "server:run": "npm run build:shared && npm run build -w @gochess/server && npm test && npm run start -w @gochess/server",
+    "app:run": "npm run build:shared && npm run build -w @gochess/server && npm test && npm run start -w @gochess/server && npm run build -w @gochess/web && npm run start -w @gochess/web",
     "typecheck": "npm run typecheck -w @gochess/server",
     "lint": "eslint .",
     "format": "prettier --write ."

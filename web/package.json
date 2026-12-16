@@ -10,9 +10,11 @@
   },
   "dependencies": {
     "@gochess/shared": "*",
+    "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "react-use-websocket": "^4.13.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -1,18 +1,53 @@
-import { WebSocketServer } from "ws";
+import Fastify from "fastify";
+import cookie from "@fastify/cookie";
+import { config as loadEnv } from "dotenv";
+import { fileURLToPath } from "node:url";
 
-const PORT = Number(process.env.PORT ?? 3001);
+import { sessionRoutes } from "./session/session.routes.js";
+import { SessionManager } from "./session/session.manager.js";
+import { InMemorySessionRepository } from "./session/session.repository.js";
 
-const wss = new WebSocketServer({ port: PORT, path: "/ws" });
+loadEnv({ path: fileURLToPath(new URL("../.env", import.meta.url)) });
 
-wss.on("connection", (socket) => {
-  console.log("cliente conectado");
+const isProduction = process.env.NODE_ENV === "production";
+const trustedProxy = process.env.TRUST_PROXY;
 
-  socket.on("message", (data) => {
-    console.log("recebido:", data.toString());
-    socket.send(JSON.stringify({ type: "echo", payload: data.toString() }));
-  });
+if (isProduction && !trustedProxy) {
+  throw new Error("TRUST_PROXY must identify the trusted reverse proxy in production.");
+}
 
-  socket.on("close", () => console.log("cliente desconectado"));
+const app = Fastify({
+  logger: true,
+  trustProxy: trustedProxy || false,
+  connectionTimeout: 10000,
+  genReqId: () => crypto.randomUUID(),
+  maxParamLength: 1000,
+  forceCloseConnections: true,
 });
 
-console.log(`WebSocket ouvindo em ws://localhost:${PORT}/ws`);
+app.addHook("onRequest", async (request, reply) => {
+  if (isProduction && request.protocol !== "https") {
+    return reply.code(426).send({
+      error: "HTTPS_REQUIRED",
+      message: "Use HTTPS to access this service.",
+    });
+  }
+});
+
+const sessionTtl = 1000 * 60 * 60 * 24; // 24 horas
+
+const sessionRepository = new InMemorySessionRepository();
+const sessionManager = new SessionManager(sessionRepository, { ttl: sessionTtl });
+
+await app.register(cookie);
+
+await app.register(sessionRoutes, {
+  sessionManager,
+  ttl: sessionTtl,
+  secure: isProduction,
+});
+
+await app.listen({
+  port: process.env.PORT ? parseInt(process.env.PORT, 10) : 3000,
+  host: process.env.HOST || "localhost",
+});
