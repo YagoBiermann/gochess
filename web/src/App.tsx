@@ -7,9 +7,16 @@ import { ChessMatchPage } from "./pages/ChessMatch/ChessMatchPage";
 import { CreateMatchPage } from "./pages/CreateMatch/CreateMatchPage";
 
 export default function App() {
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const handlePlay = (timeControl: TimeControl) => {
     console.log("Jogar:", timeControl);
   };
+
+  useEffect(() => {
+    createSession()
+      .then((data) => setAuthenticated(data.authenticated))
+      .catch(() => setAuthenticated(false));
+  }, []);
 
   return (
     <BrowserRouter>
