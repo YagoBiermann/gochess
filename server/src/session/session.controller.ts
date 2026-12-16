@@ -24,7 +24,7 @@ export class SessionController {
 
     // Reutiliza uma sessão válida.
     if (sessionId && sessionToken) {
-      const session = await this.sessionManager.validate(sessionId, sessionToken);
+      const session = await this.sessionManager.authenticate(sessionId, sessionToken);
 
       if (session) {
         return reply.code(200).send(response);
@@ -47,7 +47,6 @@ export class SessionController {
     }
 
     reply.setCookie("gc_session_id", result.sessionId, cookieOptions);
-
     reply.setCookie("gc_session_token", result.sessionToken, cookieOptions);
 
     return reply.code(201).send(response);

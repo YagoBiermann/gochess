@@ -39,15 +39,19 @@ describe("SessionManager", () => {
   it("validates the correct token and rejects an incorrect token", async () => {
     const result = await sessionManager.create();
 
-    await expect(sessionManager.validate(result.sessionId, result.sessionToken)).resolves.not.toBeNull();
-    await expect(sessionManager.validate(result.sessionId, "wrong-token")).resolves.toBeNull();
+    await expect(
+      sessionManager.authenticate(result.sessionId, result.sessionToken),
+    ).resolves.not.toBeNull();
+    await expect(sessionManager.authenticate(result.sessionId, "wrong-token")).resolves.toBeNull();
   });
 
   it("deletes an expired session during validation", async () => {
     const result = await sessionManager.create();
     vi.setSystemTime(Date.now() + sessionTtl);
 
-    await expect(sessionManager.validate(result.sessionId, result.sessionToken)).resolves.toBeNull();
+    await expect(
+      sessionManager.authenticate(result.sessionId, result.sessionToken),
+    ).resolves.toBeNull();
     await expect(repository.findById(result.sessionId)).resolves.toBeNull();
   });
 
@@ -56,9 +60,9 @@ describe("SessionManager", () => {
     vi.setSystemTime(Date.now() + sessionTtl);
     vi.spyOn(repository, "delete").mockRejectedValue(new Error("storage unavailable"));
 
-    await expect(sessionManager.validate(result.sessionId, result.sessionToken)).rejects.toThrow(
-      "storage unavailable",
-    );
+    await expect(
+      sessionManager.authenticate(result.sessionId, result.sessionToken),
+    ).rejects.toThrow("storage unavailable");
   });
 
   it("returns null and deletes an expired session when getting it", async () => {

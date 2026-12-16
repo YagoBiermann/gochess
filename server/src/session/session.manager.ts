@@ -33,7 +33,7 @@ export class SessionManager implements SessionManagerInterface {
     };
   }
 
-  async validate(sessionId: string, sessionToken: string): Promise<Session | null> {
+  async authenticate(sessionId: string, sessionToken: string): Promise<Session | null> {
     const session = await this.sessions.findById(sessionId);
 
     if (!session) {
